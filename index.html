@@ -79,19 +79,39 @@ if(page===8){review(m);return}
 var c=chapters[page],head=document.createElement("div");head.innerHTML='<div class="eyebrow">CHAPTER '+("0"+(page+1)).slice(-2)+' / 08</div><h2>'+safe(c.title)+'</h2><p class="muted">'+safe(c.intro)+'</p>';m.append(head);var qs=document.createElement("div");qs.className="questions";c.qs.forEach(function(q){qs.append(field(q))});m.append(qs,actions())}
 function answer(q){var t=q[2],v=state.answers[q[0]];if(t==="projects")return state.projects.map(function(p,i){return "Project "+(i+1)+": "+Object.keys(p).map(function(k){return k+" — "+p[k]}).join("; ")}).join("\n")||"Not provided";if(t==="services"||t==="details")return Object.keys(v||{}).filter(function(k){return v[k]}).map(function(k){return k+": "+v[k]}).join("\n")||"Not provided";return Array.isArray(v)?v.join(", "):(v||"Not provided")}
 function review(m){var head=document.createElement("div");head.innerHTML='<div class="eyebrow">REVIEW & HANDOFF</div><h2>Your discovery, in one place.</h2><p class="muted">Review the answers, make edits, then download the full report. Your original draft remains saved locally.</p>';m.append(head);
-var hero=document.createElement("div");hero.className="hero";hero.innerHTML="<h2>Finish in two simple steps.</h2><p>When you are happy with your answers, first download your completed report. Then open a prepared email addressed to johnbolade67@gmail.com, attach that downloaded report, and send it. If you have photographs, logos or videos, share those separately on WhatsApp.</p>";m.append(hero);
+var hero=document.createElement("div");hero.className="hero";hero.innerHTML="<h2>Finish in two simple steps.</h2><p>When you are happy with your answers, first download a copy of your completed report. Then tap Submit by email to open an email addressed to johnbolade67@gmail.com with your written answers already included in the message. If you have photographs, logos or videos, share those separately on WhatsApp.</p>";m.append(hero);
 chapters.forEach(function(c,i){var title=document.createElement("h3");title.textContent=("0"+(i+1)).slice(-2)+" · "+c.name;m.append(title,button("Edit chapter",function(){go(i)},"ghost"));c.qs.forEach(function(q){var item=document.createElement("div");item.className="reviewitem";var strong=document.createElement("strong");strong.textContent=q[1];var val=document.createElement("div");val.className="answer";val.textContent=answer(q);item.append(strong,val);m.append(item)})});
 var handoff=document.createElement("section");handoff.className="question";handoff.style.marginTop="28px";
 var step1=document.createElement("h3");step1.textContent="Step 1 — Download your completed answers";
-var intro1=document.createElement("p");intro1.className="hint";intro1.textContent="Save the HTML report to your device. You will attach this file to your email in step 2.";
+var intro1=document.createElement("p");intro1.className="hint";intro1.textContent="Save a copy of all your answers to your device. This is your backup in case an email app shortens a long message.";
 handoff.append(step1,intro1,button("Download completed answers",report,"accent"));
 var separator=document.createElement("div");separator.className="divider";handoff.append(separator);
 var step2=document.createElement("h3");step2.textContent="Step 2 — Submit the report by email";
-var intro2=document.createElement("p");intro2.className="hint";intro2.textContent="Tap the button below to open your email app. Recipient: johnbolade67@gmail.com. Before sending, attach the HTML report you downloaded in step 1.";
-handoff.append(step2,intro2,button("Submit by email →",function(){var subject="MANNA Interiors — Completed Discovery Brief",body="Hello,\n\nI have completed the MANNA Interiors website discovery brief. I have attached my downloaded answers report to this email.\n\nThank you.";location.href="mailto:johnbolade67@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);toast("Please attach MANNA_Interiors_Discovery_Answers.html to this email and tap Send.")},"secondary"));
-var help=document.createElement("p");help.className="small muted";help.textContent="The report is not sent automatically. Your email app will open a draft; please attach the downloaded file and send it yourself. Alternatively, you may share the report on WhatsApp.";handoff.append(help);m.append(handoff);
+var intro2=document.createElement("p");intro2.className="hint";intro2.textContent="Tap below to open an email addressed to johnbolade67@gmail.com with your completed answers in the email body. Check that the full message is visible, then tap Send.";
+handoff.append(step2,intro2,button("Submit by email →",function(){
+var subject="MANNA Interiors — Completed Discovery Brief";
+var body=buildEmailBody();
+var uri="mailto:johnbolade67@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+if(uri.length>18000){toast("This is a long report. Your email app may shorten the draft. Use the downloaded HTML report as an attachment if needed.");}
+else{toast("Your written answers are included in the email draft. Review them before sending.");}
+location.href=uri;
+},"secondary"));
+var help=document.createElement("p");help.className="small muted";help.textContent="Your written answers will be inserted into the email itself. Please review the draft before sending, as some email apps can shorten very long messages. If anything is missing, attach the HTML report from step 1 instead. Sending is not automatic.";handoff.append(help);m.append(handoff);
 var tools=document.createElement("div");tools.className="actions";tools.append(button("Download progress backup",backup,"ghost"),button("Return to chapter 8",function(){go(7)},"ghost"));m.append(tools);
 var note=document.createElement("p");note.className="inline-note";note.textContent="Answers remain on your device unless you share your exported report. Download backups regularly; Safari can remove stored website data. Send supporting materials separately by WhatsApp.";m.append(note)}
+function buildEmailBody(){
+var lines=["Hello,","","Please find my completed MANNA Interiors website discovery answers below.","","MANNA INTERIORS — DISCOVERY BRIEF",""];
+chapters.forEach(function(c,i){
+lines.push("====================================");
+lines.push((i+1)+". "+c.title);
+lines.push("====================================");
+c.qs.forEach(function(q){lines.push("");lines.push(q[1]);lines.push(answer(q));});
+lines.push("");
+});
+lines.push("Supporting photographs, videos, logos and documents can be shared separately on WhatsApp.");
+lines.push("","Thank you.");
+return lines.join("\n");
+}
 function download(data,name,type){var b=new Blob([data],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000)}
 function backup(){try{download(JSON.stringify({format:"MANNA_DISCOVERY_V2",state:state,exportedAt:new Date().toISOString()},null,2),"MANNA_Interiors_Backup.json","application/json");toast("Backup downloaded.")}catch(e){toast("Backup failed: "+e.message)}}
 function report(){

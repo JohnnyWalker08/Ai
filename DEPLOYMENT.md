@@ -20,9 +20,9 @@ The repository contains `index.html` at its root, so it can also be hosted on an
 - Attachments are saved in browser `IndexedDB`, up to 40 MB per file.
 - **Download backup** creates a JSON file containing answers and attachment data.
 - **Restore saved backup** allows moving an unfinished session to another device.
-- **Download completed HTML report** produces a readable report with attachments embedded as downloadable links.
-- **Open prepared email** uses a `mailto:` draft; the respondent **must attach the downloaded report manually**. A static HTML page cannot directly attach or email files.
-- Large attachment exports may exceed browser memory or email size limits. Share large videos separately.
+- **Download complete ZIP package** creates one ZIP containing `Answers.html`, `Answers.json`, and each uploaded file in an `attachments/` directory.
+- **Open prepared email** uses a `mailto:` draft; the respondent **must attach the downloaded ZIP manually**. A static HTML page cannot directly attach or email files.
+- Large attachment exports may exceed browser memory or email attachment size limits. A warning appears for ZIP packages above 25 MB; share large videos separately if email rejects the ZIP.
 
 ## Privacy
 The static site does **not** transmit answers to a server or to the repository. Hosting the form publicly does not make responses publicly visible, but the form URL is not access-controlled. Share it only with intended recipients or put the deployment behind access protection if necessary.
